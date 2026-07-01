@@ -1,0 +1,33 @@
+# VNC / noVNC desktop layer on top of the built workspace image.
+# Build the base first:  docker build -t my_ros_jazzy .
+# Then this image adds a virtual X server + software OpenGL so rviz2 / Gazebo
+# render inside the container and are viewed in a browser (no XQuartz/GPU).
+FROM my_ros_jazzy:latest
+
+SHELL ["/bin/bash", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tigervnc-standalone-server tigervnc-common tigervnc-tools \
+    novnc websockify \
+    fluxbox xterm dbus-x11 \
+    mesa-utils libgl1-mesa-dri libglx-mesa0 \
+    x11-xserver-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Force software OpenGL (llvmpipe) — there is no GPU under qemu emulation.
+ENV LIBGL_ALWAYS_SOFTWARE=1 \
+    GALLIUM_DRIVER=llvmpipe \
+    DISPLAY=:1
+
+RUN mkdir -p /root/.fluxbox
+COPY fluxbox.menu /root/.fluxbox/menu
+COPY start-vnc.sh /usr/local/bin/start-vnc.sh
+RUN chmod +x /usr/local/bin/start-vnc.sh \
+    && echo "export DISPLAY=:1" >> /root/.bashrc \
+    && echo "export LIBGL_ALWAYS_SOFTWARE=1" >> /root/.bashrc
+
+# 6080 = noVNC (browser), 5901 = raw VNC (optional, macOS Screen Sharing)
+EXPOSE 6080 5901
+
+CMD ["/usr/local/bin/start-vnc.sh"]

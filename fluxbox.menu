@@ -1,0 +1,11 @@
+[begin] (lerobot_ws)
+  [exec] (Terminal) {xterm -fa Monospace -fs 11}
+  [separator]
+  [exec] (RViz - display.launch) {xterm -fa Monospace -fs 11 -hold -e bash -ic "ros2 launch lerobot_description so101_display.launch.py"}
+  [exec] (MoveIt - so101_moveit.launch) {xterm -fa Monospace -fs 11 -hold -e bash -ic "ros2 launch lerobot_moveit so101_moveit.launch.py"}
+  [exec] (Gazebo - so101_gazebo.launch) {xterm -fa Monospace -fs 11 -hold -e bash -ic "ros2 launch lerobot_description so101_gazebo.launch.py"}
+  [exec] (rviz2 (empty)) {xterm -fa Monospace -fs 11 -hold -e bash -ic "rviz2"}
+  [separator]
+  [restart] (Restart fluxbox)
+  [exit] (Exit)
+[end]

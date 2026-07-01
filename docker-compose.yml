@@ -1,0 +1,30 @@
+# Manage the VNC/noVNC desktop for lerobot_ws.
+#
+# Prerequisite (workspace image built from ./Dockerfile):
+#   docker build -t my_ros_jazzy .
+#
+# Then:
+#   docker compose up -d --build      # start the desktop
+#   open http://localhost:6080/vnc.html
+#   docker compose exec ros-vnc bash  # extra terminal (ROS + workspace pre-sourced)
+#   docker compose down               # stop
+services:
+  ros-vnc:
+    build:
+      context: .
+      dockerfile: Dockerfile.vnc
+    image: my_ros_jazzy_vnc:latest
+    container_name: lerobot_vnc
+    # No `platform:` here on purpose: the image is amd64 and Docker Desktop runs
+    # it under emulation automatically. Forcing platform makes compose reject the
+    # local single-arch image ("does not provide the specified platform").
+    ports:
+      - "6080:6080"   # noVNC — browser: http://localhost:6080/vnc.html
+      - "5901:5901"   # raw VNC — macOS Screen Sharing: vnc://localhost:5901
+                      # (if 5901 is taken by another VNC container, use "5902:5901")
+    shm_size: "512m"
+    stdin_open: true
+    tty: true
+    environment:
+      - VNC_GEOMETRY=1440x900   # e.g. 1920x1080
+      - VNC_PASSWORD=lerobot    # used by both noVNC and macOS Screen Sharing
